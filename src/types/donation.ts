@@ -9,6 +9,13 @@ export type DonationItem = {
   urgency: 'high' | 'medium' | 'low'
 }
 
+export type OrganizationSummary = {
+  id: string
+  name: string
+  category: string | null
+  description: string | null
+}
+
 export type Organization = {
   id: string
   name: string

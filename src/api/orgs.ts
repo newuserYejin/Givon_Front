@@ -1,6 +1,6 @@
 import { apiClient } from '@/api/client'
 import { mockApi } from '@/api/mock'
-import type { DonationRequest, DonationResponse, DonationStatus, Organization } from '@/types/donation'
+import type { DonationRequest, DonationResponse, DonationStatus, Organization, OrganizationSummary } from '@/types/donation'
 
 const withFallback = async <T>(request: Promise<{ data: T }>, fallback: () => Promise<T>) => {
   try {
@@ -12,7 +12,8 @@ const withFallback = async <T>(request: Promise<{ data: T }>, fallback: () => Pr
 }
 
 export const getOrganizations = async () => {
-  return withFallback(apiClient.get<Organization[]>('/orgs'), () => mockApi.listOrganizations())
+  const response = await apiClient.get<OrganizationSummary[]>('/api/organizations')
+  return response.data
 }
 
 export const getOrganization = async (id: string) => {

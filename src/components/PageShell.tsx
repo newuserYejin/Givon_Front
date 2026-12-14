@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Drawer, Layout, Tag } from 'antd'
+import { Button, Drawer, Layout } from 'antd'
 import { HeartFilled, LogoutOutlined, MenuOutlined } from '@ant-design/icons'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
@@ -77,9 +77,6 @@ export const PageShell = ({ children }: PageShellProps) => {
               로그아웃
             </Button>
           ) : null}
-          <Tag className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-sm">
-            Border-first UI
-          </Tag>
         </div>
 
         <Button

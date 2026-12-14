@@ -1,6 +1,8 @@
 # build
 target/
 build/
+dist/
+*.tsbuildinfo
 
 # logs
 *.log
@@ -24,9 +26,18 @@ Thumbs.db
 # temp
 *.tmp
 
-# env
+# local secrets and Oracle Wallet
 .env
+.env.*
 application-secret.yml
+Wallet_*.zip
+cwallet.sso
+ewallet.p12
+keystore.jks
+truststore.jks
+ojdbc.properties
+tnsnames.ora
+sqlnet.ora
 
 .jdks/
 target/
