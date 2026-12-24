@@ -46,14 +46,9 @@ export const PageShell = ({ children }: PageShellProps) => {
             </>
           ) : null}
           {user?.role === 'ADMIN' ? (
-            <>
-              <Link to="/admin" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                관리자 대시보드
-              </Link>
-              <Link to="/admin/userList" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                사용자 관리
-              </Link>
-            </>
+            <Link to="/admin" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
+              관리자
+            </Link>
           ) : null}
           {user?.role === 'ORGANIZATION' ? (
             <Link to="/organization/dashboard" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
@@ -134,14 +129,9 @@ export const PageShell = ({ children }: PageShellProps) => {
             </Link>
           ) : null}
           {user?.role === 'ADMIN' ? (
-            <>
-              <Link to="/admin" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                관리자 대시보드
-              </Link>
-              <Link to="/admin/userList" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                사용자 관리
-              </Link>
-            </>
+            <Link to="/admin" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
+              관리자
+            </Link>
           ) : null}
           {user?.role === 'ORGANIZATION' ? (
             <Link to="/organization/dashboard" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">

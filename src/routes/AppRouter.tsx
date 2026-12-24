@@ -1,11 +1,10 @@
-﻿import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Home } from '@/pages/Home'
 import { OrgDetail } from '@/pages/OrgDetail'
 import { Login } from '@/pages/Login'
 import { MyPage } from '@/pages/MyPage'
 import { Register } from '@/pages/Register'
 import { AdminDashboard } from '@/pages/admin/Dashboard'
-import { UserList } from '@/pages/admin/UserList'
 import { OrganizationDashboard } from '@/pages/organization/Dashboard'
 import { PublicOnlyRoute, RoleGuard } from '@/routes/RouteGuards'
 
@@ -50,7 +49,7 @@ export const AppRouter = () => {
         path="/admin/userList"
         element={
           <RoleGuard allowedRoles={['ADMIN']}>
-            <UserList />
+            <Navigate to="/admin" replace />
           </RoleGuard>
         }
       />

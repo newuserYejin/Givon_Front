@@ -2,7 +2,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { login as loginRequest, isAuthApiError } from '@/api/auth'
 import { authValidation } from '@/constants/authValidation'
-import { useAuth } from '@/hooks/useAuth'
+import { getDefaultDashboardPath, normalizeAuthRole, useAuth } from '@/hooks/useAuth'
 
 export const Login = () => {
   const navigate = useNavigate()
@@ -33,7 +33,8 @@ export const Login = () => {
 
               login(session)
               message.success('로그인되었습니다.')
-              navigate('/home')
+              const role = normalizeAuthRole(session.user.role)
+              navigate(role === 'ADMIN' ? getDefaultDashboardPath(role) : '/home')
             } catch (error) {
               if (isAuthApiError(error) && error.fieldErrors) {
                 form.setFields(
