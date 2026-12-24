@@ -1,4 +1,5 @@
-import { Card, Checkbox, InputNumber, Space, Tag } from 'antd'
+import { GiftOutlined } from '@ant-design/icons'
+import { Checkbox, InputNumber, Tag } from 'antd'
 import type { DonationItem, DonationSelection } from '@/types/donation'
 
 type DonationItemSelectorProps = {
@@ -7,82 +8,51 @@ type DonationItemSelectorProps = {
   onChange: (items: DonationSelection[]) => void
 }
 
-const urgencyColor = {
-  high: 'volcano',
-  medium: 'gold',
-  low: 'blue',
-} as const
+const urgencyLabels = { high: '우선 필요', medium: '필요', low: '상시 필요' } as const
 
 export const DonationItemSelector = ({ items, selectedItems, onChange }: DonationItemSelectorProps) => {
   const selectedMap = new Map(selectedItems.map((item) => [item.itemId, item.quantity]))
 
-  const toggleItem = (itemId: string, checked: boolean) => {
-    if (checked) {
-      const item = items.find((candidate) => candidate.id === itemId)
-      onChange([
-        ...selectedItems,
-        {
-          itemId,
-          quantity: item?.suggestedQuantity ?? 1,
-        },
-      ])
-      return
-    }
-
-    onChange(selectedItems.filter((item) => item.itemId !== itemId))
-  }
-
-  const updateQuantity = (itemId: string, quantity: number | null) => {
-    const nextQuantity = Math.max(1, quantity ?? 1)
-    onChange(
-      selectedItems.map((item) =>
-        item.itemId === itemId ? { ...item, quantity: nextQuantity } : item,
-      ),
-    )
-  }
-
   return (
-    <div className="space-y-3">
+    <ul className="divide-y divide-[var(--givon-line)]">
       {items.map((item) => {
-        const checked = selectedMap.has(item.id)
-
+        const quantity = selectedMap.get(item.id) ?? 0
+        const update = (next: number) => {
+          if (next < 1) {
+            onChange(selectedItems.filter(({ itemId }) => itemId !== item.id))
+          } else if (quantity === 0) {
+            onChange([...selectedItems, { itemId: item.id, quantity: next }])
+          } else {
+            onChange(selectedItems.map((selected) => selected.itemId === item.id ? { ...selected, quantity: next } : selected))
+          }
+        }
         return (
-          <Card
-            key={item.id}
-            size="small"
-            className="border border-slate-200 bg-white text-slate-800 shadow-sm"
-            styles={{ body: { padding: 16 } }}
-          >
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <Space align="start" size={12} className="items-start">
-                <Checkbox
-                  checked={checked}
-                  onChange={(event) => toggleItem(item.id, event.target.checked)}
-                  className="pt-1"
-                />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-medium text-slate-900">{item.name}</span>
-                    <Tag color={urgencyColor[item.urgency]}>{item.urgency}</Tag>
-                  </div>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{item.description}</p>
-                </div>
-              </Space>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-400">수량</span>
-                <InputNumber
-                  min={1}
-                  value={selectedMap.get(item.id) ?? item.suggestedQuantity}
-                  disabled={!checked}
-                  onChange={(value) => updateQuantity(item.id, value)}
-                  className="!w-28"
-                />
-                <span className="text-sm text-slate-500">{item.unit}</span>
-              </div>
+          <li key={item.id} className="flex flex-wrap items-center gap-3 py-4 first:pt-0">
+            {/이불|수건|담요/.test(item.name) ? (
+              <div className="givon-photo givon-photo--item h-16 w-16 shrink-0 rounded-lg sm:h-20 sm:w-20" aria-hidden="true" />
+            ) : (
+              <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-[var(--givon-mint)] text-xl text-[var(--givon-green)] sm:h-20 sm:w-20" aria-hidden="true">
+                <GiftOutlined />
+              </span>
+            )}
+            <div className="min-w-0 flex-1 basis-28">
+              <Checkbox checked={quantity > 0} onChange={(event) => update(event.target.checked ? (item.suggestedQuantity ?? 1) : 0)}>
+                <span className="font-semibold">{item.name}</span>
+              </Checkbox>
+              <p className="mt-1 break-words text-sm leading-relaxed text-[var(--givon-muted)]">{item.description}</p>
+              <Tag className="mt-1" bordered={false}>{urgencyLabels[item.urgency]}</Tag>
             </div>
-          </Card>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="inline-flex items-center rounded-lg border border-[var(--givon-line)]">
+                <button type="button" className="h-11 w-11 rounded-l-lg disabled:opacity-40" disabled={!quantity} aria-label={`${item.name} 수량 줄이기`} onClick={() => update(quantity - 1)}>−</button>
+                <InputNumber variant="borderless" className="!w-12" min={0} precision={0} controls={false} value={quantity} aria-label={`${item.name} 수량`} onChange={(next) => { if (next !== null) update(next) }} />
+                <button type="button" className="h-11 w-11 rounded-r-lg" aria-label={`${item.name} 수량 늘리기`} onClick={() => update(quantity + 1)}>+</button>
+              </div>
+              <span className="text-xs text-[var(--givon-muted)]">{item.unit}</span>
+            </div>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }

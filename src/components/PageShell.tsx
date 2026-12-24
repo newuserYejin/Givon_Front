@@ -1,164 +1,66 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Drawer, Layout } from 'antd'
-import { HeartFilled, LogoutOutlined, MenuOutlined } from '@ant-design/icons'
-import { Link, useNavigate } from 'react-router-dom'
+import { Drawer } from 'antd'
+import { MenuOutlined } from '@ant-design/icons'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 
-type PageShellProps = {
-  children: ReactNode
-}
+const Brand = ({ onClick }: { onClick?: () => void }) => (
+  <Link to="/home" onClick={onClick} className="inline-flex min-h-11 items-center font-semibold tracking-tight text-[var(--givon-ink)]" aria-label="Givon 홈">
+    <span className="text-[28px] leading-none">Givon</span>
+    <span aria-hidden="true" className="givon-leaf" />
+  </Link>
+)
 
-export const PageShell = ({ children }: PageShellProps) => {
+export const PageShell = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
-
   const closeDrawer = () => setDrawerOpen(false)
 
+  const accountLinks = isAuthenticated ? [
+    ...(user?.role === 'ADMIN' ? [{ to: '/admin', text: '관리자' }] : []),
+    ...(user?.role === 'ORGANIZATION' ? [{ to: '/organization/dashboard', text: '기관 대시보드' }] : []),
+    { to: '/mypage', text: '마이페이지' },
+  ] : [
+    { to: '/login', text: '로그인' },
+    { to: '/register', text: '회원가입' },
+  ]
+
+  const handleLogout = () => {
+    closeDrawer()
+    logout()
+    navigate('/home')
+  }
+
   return (
-    <Layout className="min-h-screen bg-white text-slate-800 relative">
-      <Layout.Header style={{position:"sticky",top : 0, zIndex:10, alignItems:"center" }} className="!flex !h-auto !items-center !justify-between !border-b !border-slate-200 !bg-white !px-4 !py-4 md:!px-8">
-        <Link to="/home" className="group flex items-center gap-3 text-slate-900" onClick={closeDrawer}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
-            <HeartFilled className="text-base text-slate-900" />
-          </span>
-          <div>
-            <div className="text-base font-semibold tracking-tight text-slate-900">Givon</div>
-            <div className="text-xs text-slate-500">Warm donation platform</div>
-          </div>
-        </Link>
-
-        <div className="hidden items-center gap-2 md:flex md:flex-wrap md:justify-end">
-          <Link to="/home" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-            홈
-          </Link>
-          <Link to="/org/1" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-            기부하기
-          </Link>
-          {!isAuthenticated ? (
-            <>
-              <Link to="/login" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                로그인
-              </Link>
-              <Link to="/register" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                회원가입
-              </Link>
-            </>
-          ) : null}
-          {user?.role === 'ADMIN' ? (
-            <Link to="/admin" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              관리자
-            </Link>
-          ) : null}
-          {user?.role === 'ORGANIZATION' ? (
-            <Link to="/organization/dashboard" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              기관 대시보드
-            </Link>
-          ) : null}
-          {isAuthenticated ? (
-            <Link to="/mypage" className="rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              마이페이지
-            </Link>
-          ) : null}
-          {isAuthenticated ? (
-            <Button
-              type="text"
-              onClick={() => {
-                logout()
-                navigate('/home')
-              }}
-              className="rounded-full border border-slate-200 text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
-            >
-              로그아웃
-            </Button>
-          ) : null}
+    <div className="min-h-screen bg-[var(--givon-page)]">
+      <header className="sticky top-0 z-10 border-b border-[var(--givon-line)] bg-white">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-8 px-4 md:px-8">
+          <Brand />
+          <nav aria-label="주 메뉴" className="hidden items-center gap-6 md:flex">
+            <NavLink className="givon-nav-link" to="/home">홈</NavLink>
+            <NavLink className="givon-nav-link" to="/org/1">기부하기</NavLink>
+          </nav>
+          <nav aria-label="계정 메뉴" className="ml-auto hidden items-center gap-5 md:flex">
+            {accountLinks.map(({ to, text }) => <NavLink key={to} className="givon-nav-link" to={to}>{text}</NavLink>)}
+            {isAuthenticated && <button className="givon-nav-link" onClick={handleLogout}>로그아웃</button>}
+          </nav>
+          <button type="button" className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg text-xl md:hidden" aria-label="메뉴 열기" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+            <MenuOutlined />
+          </button>
         </div>
+      </header>
 
-        <Button
-          type="text"
-          aria-label="메뉴 열기"
-          onClick={() => setDrawerOpen(true)}
-          className="inline-flex items-center justify-center rounded-full border border-slate-200 text-slate-700 shadow-sm md:hidden"
-          icon={<MenuOutlined />}
-        />
-      </Layout.Header>
-
-      <Drawer
-        placement="left"
-        open={drawerOpen}
-        onClose={closeDrawer}
-        width={280}
-        className="md:hidden"
-        closable={{ placement: 'end' }}
-        title={
-          <Link to="/home" className="flex items-center gap-3 text-slate-900" onClick={closeDrawer}>
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
-              <HeartFilled className="text-base text-slate-900" />
-            </span>
-            <div>
-              <div className="text-sm font-semibold tracking-tight text-slate-900">Givon</div>
-              <div className="text-xs text-slate-500">Warm donation platform</div>
-            </div>
-          </Link>
-        }
-        styles={{
-          body: { padding: 20 },
-          header: { borderBottom: '1px solid #e2e8f0' },
-        }}
-      >
-        <div className="flex flex-col gap-2">
-          <Link to="/home" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-            홈
-          </Link>
-          <Link to="/org/1" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-            기부하기
-          </Link>
-          {!isAuthenticated ? (
-            <>
-              <Link to="/login" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                로그인
-              </Link>
-              <Link to="/register" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-                회원가입
-              </Link>
-            </>
-          ) : null}
-          {isAuthenticated ? (
-            <Link to="/mypage" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              마이페이지
-            </Link>
-          ) : null}
-          {user?.role === 'ADMIN' ? (
-            <Link to="/admin" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              관리자
-            </Link>
-          ) : null}
-          {user?.role === 'ORGANIZATION' ? (
-            <Link to="/organization/dashboard" onClick={closeDrawer} className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900">
-              기관 대시보드
-            </Link>
-          ) : null}
-          {isAuthenticated ? (
-            <Button
-              type="text"
-              icon={<LogoutOutlined />}
-              onClick={() => {
-                closeDrawer()
-                logout()
-                navigate('/home')
-              }}
-              className="mt-2 rounded-2xl border border-slate-200 text-left text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
-              block
-            >
-              로그아웃
-            </Button>
-          ) : null}
-        </div>
+      <Drawer placement="left" open={drawerOpen} onClose={closeDrawer} width={280} title={<Brand onClick={closeDrawer} />} className="md:hidden">
+        <nav aria-label="모바일 메뉴" className="flex flex-col gap-1">
+          {[{ to: '/home', text: '홈' }, { to: '/org/1', text: '기부하기' }, ...accountLinks].map(({ to, text }) => (
+            <NavLink key={to} to={to} onClick={closeDrawer} className="givon-nav-link">{text}</NavLink>
+          ))}
+          {isAuthenticated && <button className="givon-nav-link self-start" onClick={handleLogout}>로그아웃</button>}
+        </nav>
       </Drawer>
 
-      <Layout.Content className="relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 py-6 md:px-8 md:py-5">
-        {children}
-      </Layout.Content>
-    </Layout>
+      <main className="mx-auto w-full max-w-7xl px-4 py-7 md:px-8 md:py-10">{children}</main>
+    </div>
   )
 }

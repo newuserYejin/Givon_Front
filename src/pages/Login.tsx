@@ -1,4 +1,4 @@
-﻿import { Button, Card, Form, Input, Typography, message } from 'antd'
+import { Button, Form, Input, Typography, message } from 'antd'
 import { Link, useNavigate } from 'react-router-dom'
 import { login as loginRequest, isAuthApiError } from '@/api/auth'
 import { authValidation } from '@/constants/authValidation'
@@ -10,16 +10,14 @@ export const Login = () => {
   const [form] = Form.useForm()
 
   return (
-    <div className="mx-auto max-w-md py-4 sm:py-8 md:w-[40%]">
-      <Card className="border border-slate-200 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)]" styles={{ body: { padding: 24 } }}>
-        <div className="mb-8 space-y-3 text-center">
-          <div className="text-sm font-medium uppercase tracking-[0.2em] text-slate-500">welcome back</div>
-          <Typography.Title level={2} className="!mb-0 !text-slate-900">
+    <div className="givon-account mx-auto w-full max-w-[34rem] rounded-2xl bg-white px-5 py-7 sm:px-10 sm:py-10">
+      <div className="mb-6 space-y-2">
+          <Typography.Title level={1} className="!mb-0 !text-3xl !text-[var(--givon-ink)]">
             로그인
           </Typography.Title>
-          <p className="text-sm text-slate-600">이메일과 비밀번호로 로그인합니다.</p>
-        </div>
-        <Form
+          <p className="text-sm text-[var(--givon-muted)]">이메일과 비밀번호로 로그인합니다.</p>
+      </div>
+      <Form
           form={form}
           layout="vertical"
           requiredMark={false}
@@ -51,7 +49,7 @@ export const Login = () => {
               message.error(error instanceof Error ? error.message : '로그인에 실패했습니다.')
             }
           }}
-        >
+      >
           <Form.Item
             label="이메일"
             name="email"
@@ -71,19 +69,18 @@ export const Login = () => {
           <Form.Item label="비밀번호" name="password" rules={[{ required: true, message: '비밀번호를 입력해 주세요.' }]}>
             <Input.Password size="large" allowClear placeholder="비밀번호" />
           </Form.Item>
-          <Button type="primary" size="large" htmlType="submit" block className="border border-slate-900 bg-slate-900 font-medium text-white shadow-sm hover:!border-slate-700 hover:!bg-slate-800">
+          <Button type="primary" size="large" htmlType="submit" block>
             로그인
           </Button>
-        </Form>
-        <div className="mt-6 flex items-center justify-between text-sm text-slate-600">
-          <Link to="/register" className="text-slate-700 hover:text-slate-900">
+      </Form>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-sm">
+          <Link to="/register" className="givon-link">
             회원가입
           </Link>
-          <Link to="/home" className="hover:text-slate-900">
+          <Link to="/home" className="givon-link">
             홈으로
           </Link>
-        </div>
-      </Card>
+      </div>
     </div>
   )
 }

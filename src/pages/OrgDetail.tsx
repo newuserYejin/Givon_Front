@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Alert, Button, Card, Divider, Empty, Space, Spin, Tag, Typography, message } from 'antd'
-import { CheckCircleOutlined, ShoppingOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Empty, Input, Spin, Tag, message } from 'antd'
 import { useParams } from 'react-router-dom'
 import { DonationItemSelector } from '@/components/DonationItemSelector'
 import { StatusTimeline } from '@/components/StatusTimeline'
@@ -73,129 +72,74 @@ export const OrgDetail = () => {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
-        <div className={`border-b border-slate-200 bg-white px-6 py-8 text-slate-950 md:px-10 md:py-12`}>
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl space-y-4">
-              <Tag className="border border-slate-200 bg-white text-slate-700 shadow-sm">{organization.category}</Tag>
-              <Typography.Title level={1} className="!mb-0 !text-4xl !font-semibold !text-slate-950 md:!text-5xl">
-                {organization.name}
-              </Typography.Title>
-              <p className="max-w-2xl text-base leading-8 text-slate-950/80 md:text-lg">{organization.headline}</p>
-            </div>
-            <Card className="w-full max-w-sm border border-slate-200 bg-white text-slate-800 shadow-sm" styles={{ body: { padding: 20 } }}>
-              <div className="text-sm font-medium text-slate-900/70">주소</div>
-              <div className="mt-1 text-xl font-semibold">{organization.location}</div>
-              <div className="mt-4 text-sm leading-6 text-slate-900/80">{organization.summary}</div>
-            </Card>
-          </div>
+      <a href="/home#organizations" className="givon-link inline-flex min-h-11 items-center text-sm font-medium">← 기관 목록으로</a>
+
+      <section className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className={`givon-photo ${id === '2' ? 'givon-photo--center' : 'givon-photo--organization'} h-40 w-full shrink-0 rounded-2xl sm:w-48`} aria-hidden="true" />
+        <div className="min-w-0 space-y-2">
+          <Tag color="green">{organization.category}</Tag>
+          <h1 className="break-words text-3xl font-bold">{organization.name}</h1>
+          <p className="text-[var(--givon-muted)]">{organization.location}</p>
+          {organization.headline && <p className="break-keep">{organization.headline}</p>}
+          <a href="#organization-info" className="givon-link inline-flex min-h-11 items-center text-sm">기관 정보</a>
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <Card className="border border-slate-200 bg-white text-slate-800 shadow-[0_14px_30px_rgba(15,23,42,0.06)]" styles={{ body: { padding: 24 } }}>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="text-sm uppercase tracking-[0.2em] text-orange-300">donation items</div>
-              <h2 className="mt-2 text-2xl font-semibold text-white">물품 선택</h2>
-            </div>
-            <Space>
-              <Tag color="green" icon={<ShoppingOutlined />}>
-                {selectedSummary.count}개 품목
-              </Tag>
-              <Tag color="blue" icon={<CheckCircleOutlined />}>
-                {selectedSummary.quantity}개 수량
-              </Tag>
-            </Space>
-          </div>
-          <Divider className="border-slate-200" />
-          <DonationItemSelector
-            items={organization.neededItems}
-            selectedItems={selectedItems}
-            onChange={setSelectedItems}
-          />
-          <Divider className="border-slate-200" />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card size="small" className="border border-slate-200 bg-white text-slate-800 shadow-sm" styles={{ body: { padding: 16 } }}>
-              <div className="text-sm text-slate-400">기부자명</div>
-              <input
-                value={donorName}
-                onChange={(event) => setDonorName(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-slate-400"
-                placeholder="익명 기부자"
-              />
-            </Card>
-            <Card size="small" className="border border-slate-200 bg-white text-slate-800 shadow-sm" styles={{ body: { padding: 16 } }}>
-              <div className="text-sm text-slate-400">선택 상태</div>
-              <div className="mt-2 text-lg font-semibold text-white">
-                {selectedItems.length > 0 ? '기부 준비 완료' : '아직 선택되지 않음'}
-              </div>
-              <div className="mt-1 text-sm text-slate-400">
-                선택한 물품을 제출하면 상태가 포장 준비 단계로 업데이트됩니다.
-              </div>
-            </Card>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button
-              type="primary"
-              size="large"
-              loading={donateMutation.isPending}
-              disabled={!canDonate}
-              onClick={handleDonate}
-              className="border border-slate-900 bg-slate-900 font-medium text-white shadow-sm hover:!border-slate-700 hover:!bg-slate-800 disabled:!border-slate-200 disabled:!bg-slate-200 disabled:!text-slate-500"
-            >
-              기부하기
-            </Button>
-            <Button
-              size="large"
-              onClick={() => setSelectedItems([])}
-              className="border border-slate-200 bg-white text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
-            >
-              선택 초기화
-            </Button>
-          </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_minmax(0,1fr)]">
+        <Card className="min-w-0 border-[var(--givon-line)]" title={<h2 className="text-lg font-semibold">물품 선택</h2>}>
+          {organization.neededItems.length ? (
+            <DonationItemSelector items={organization.neededItems} selectedItems={selectedItems} onChange={setSelectedItems} />
+          ) : (
+            <Empty description="요청 가능한 물품이 없습니다." />
+          )}
+          <label htmlFor="donor-name" className="mb-2 mt-5 block text-sm font-semibold">기부자명</label>
+          <Input id="donor-name" size="large" value={donorName} onChange={(event) => setDonorName(event.target.value)} placeholder="익명 기부자" />
         </Card>
 
-        <div className="space-y-6">
-          <Card className="border border-slate-200 bg-white text-slate-800 shadow-[0_14px_30px_rgba(15,23,42,0.06)]" styles={{ body: { padding: 24 } }}>
-            <div className="text-sm uppercase tracking-[0.2em] text-emerald-300">status</div>
-            <h2 className="mt-2 text-2xl font-semibold text-white">기부 상태 확인</h2>
-            <Divider className="border-slate-200" />
-            {statusQuery.isLoading ? <Spin /> : <StatusTimeline status={statusQuery.data} />}
-          </Card>
+        <aside className="min-w-0 space-y-4">
+          <section className="rounded-2xl bg-[var(--givon-mint)] p-4 sm:p-6">
+            <h2 className="text-lg font-semibold">선택한 물품</h2>
+            {selectedSummary.count > 0 ? (
+              <div className="mt-3 space-y-2">
+                <ul className="space-y-1 text-sm">
+                  {selectedItems.map(({ itemId, quantity }) => (
+                    <li key={itemId} className="flex justify-between gap-3">
+                      <span>{organization.neededItems.find(({ id }) => id === itemId)?.name ?? itemId}</span>
+                      <span className="shrink-0">{quantity}개</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm text-[var(--givon-muted)]">{selectedSummary.count}개 품목 · 수량 {selectedSummary.quantity}개</p>
+              </div>
+            ) : <p className="my-5 text-sm text-[var(--givon-muted)]">아직 선택한 물품이 없어요.</p>}
+            <Button className="mt-4" type="primary" size="large" block loading={donateMutation.isPending} disabled={!canDonate} onClick={handleDonate}>
+              기부하기
+            </Button>
+            <button type="button" className="givon-link mx-auto mt-1 block min-h-11 text-sm" onClick={() => setSelectedItems([])}>선택 초기화</button>
+          </section>
 
-          <Card className="border border-slate-200 bg-white text-slate-800 shadow-[0_14px_30px_rgba(15,23,42,0.06)]" styles={{ body: { padding: 24 } }}>
-            <div className="text-sm uppercase tracking-[0.2em] text-orange-300">impact</div>
-            <h2 className="mt-2 text-2xl font-semibold text-white">기관 정보</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-400">{organization.description}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {organization.impact.map((item) => (
-                <Tag key={item} color="default" className="border border-slate-200 bg-white text-slate-600">
-                  {item}
-                </Tag>
-              ))}
-            </div>
-            <Divider className="border-slate-200" />
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="text-sm text-slate-400">기부 요청 팁</div>
-              <p className="mt-2 text-sm leading-7 text-slate-300">
-                필요한 품목을 선택하고 수량을 조절한 뒤 제출하면, React Query가 상태를 갱신해 같은 화면에서
-                즉시 확인할 수 있습니다.
-              </p>
-            </div>
+          <Card className="border-[var(--givon-line)]" title={<h2 className="text-lg font-semibold">기부 상태 확인</h2>}>
+            {statusQuery.isLoading ? <Spin /> : statusQuery.isError ? (
+              <Alert type="error" showIcon message="기부 상태를 불러오지 못했습니다." action={<Button size="small" onClick={() => void statusQuery.refetch()}>다시 시도</Button>} />
+            ) : <StatusTimeline status={statusQuery.data} />}
           </Card>
-        </div>
+        </aside>
+      </div>
+
+      <section id="organization-info" className="scroll-mt-24">
+        <Card className="border-[var(--givon-line)]" title={<h2 className="text-lg font-semibold">기관 정보</h2>}>
+          {organization.summary && <p className="mb-2 text-sm font-medium">{organization.summary}</p>}
+          <p className="text-sm leading-relaxed text-[var(--givon-muted)]">{organization.description}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {organization.impact.map((item) => <Tag key={item}>{item}</Tag>)}
+          </div>
+        </Card>
       </section>
-      <section>
-        <Alert
-          className="border border-slate-200 bg-white text-slate-700 shadow-sm"
-          type="info"
-          showIcon
-          message="API 서버 정보"
-          description="이 프런트엔드는 `http://localhost:8080`을 기준으로 설계되며, 서버가 없을 경우 mock 데이터로 동작합니다."
-        />
-      </section>
-      {!organization.neededItems.length ? <Empty description="요청 가능한 물품이 없습니다." /> : null}
+
+      <details className="text-sm text-[var(--givon-muted)]">
+        <summary className="cursor-pointer">API 서버 정보</summary>
+        <p className="mt-2">이 화면은 localhost:8080을 사용합니다. 기관 상세와 상태 조회는 서버 연결에 실패하면 예시 데이터가 표시될 수 있습니다.</p>
+      </details>
     </div>
   )
 }

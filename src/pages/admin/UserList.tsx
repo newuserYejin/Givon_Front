@@ -39,7 +39,7 @@ export const UserListPanel = () => {
   }
 
   return (
-    <Card className="min-w-0 flex-1 border-slate-200 bg-white" styles={{ body: { padding: 0 } }}>
+    <Card className="min-w-0 flex-1 border-[var(--givon-line)] bg-white" styles={{ body: { padding: 0 } }}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Typography.Title level={3} className="!mb-0 !text-lg !text-slate-900">
           사용자 목록
@@ -57,18 +57,18 @@ export const UserListPanel = () => {
       </div>
 
       {showLoading ? (
-        <p role="status" className="m-0 border-t border-slate-200 px-4 py-5 text-slate-600">
+        <p role="status" className="m-0 border-t border-[var(--givon-line)] px-4 py-5 text-[var(--givon-muted)]">
           사용자 목록을 불러오는 중입니다.
         </p>
       ) : showError ? (
-        <div className="border-t border-slate-200 px-4 py-5">
+        <div className="border-t border-[var(--givon-line)] px-4 py-5">
           <p role="alert" className="mb-2 text-slate-700">
             사용자 목록을 불러오지 못했습니다.
           </p>
           <Button onClick={() => void reloadList()}>다시 시도</Button>
         </div>
       ) : users.length === 0 ? (
-        <p role="status" className="m-0 border-t border-slate-200 px-4 py-5 text-slate-600">
+        <p role="status" className="m-0 border-t border-[var(--givon-line)] px-4 py-5 text-[var(--givon-muted)]">
           등록된 사용자가 없습니다.
         </p>
       ) : (
@@ -79,7 +79,7 @@ export const UserListPanel = () => {
           pagination={false}
           size="small"
           tableLayout="fixed"
-          className="border-t border-slate-200"
+          className="border-t border-[var(--givon-line)]"
         />
       )}
     </Card>

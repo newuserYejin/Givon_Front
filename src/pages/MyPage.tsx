@@ -35,22 +35,21 @@ export const MyPage = () => {
   const user = meQuery.data ?? sessionUser
 
   return (
-    <div className="mx-auto max-w-3xl flex flex-col gpa-6 gap-5">
-      <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_45px_rgba(15,23,42,0.08)] md:p-5 md:px-6">
+    <div className="givon-account mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-2xl bg-white p-5 sm:p-8">
+      <section className="py-2">
         <div className="space-y-3">
-          <div className="text-sm font-medium uppercase tracking-[0.2em] text-slate-500">my page</div>
           <Typography.Title level={2} className="!mb-0 !text-slate-900">
             마이페이지
           </Typography.Title>
-          <p className="max-w-2xl text-sm leading-7 text-slate-600">
-            `/api/auth/me`를 통해 현재 로그인한 사용자의 정보를 다시 확인합니다.
+          <p className="max-w-2xl text-sm leading-7 text-[var(--givon-muted)]">
+            내 계정 정보와 로그인 상태를 확인할 수 있어요.
           </p>
         </div>
       </section>
 
       {meQuery.isLoading ? (
-        <Card className="border border-slate-200 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.06)]">
-          <div className="flex items-center gap-3 text-slate-600">
+        <Card className="border border-[var(--givon-line)] bg-white">
+          <div className="flex items-center gap-3 text-[var(--givon-muted)]">
             <Spin />
             <span>사용자 정보를 불러오는 중입니다.</span>
           </div>
@@ -74,61 +73,61 @@ export const MyPage = () => {
         />
       ) : user ? (
         <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-          <Card className="border border-slate-200 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.06)]" styles={{ body: { padding: 24 } }}>
+          <Card className="!border-0 !bg-[var(--givon-mint)]" styles={{ body: { padding: 20 } }}>
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-sm uppercase tracking-[0.2em] text-slate-500">profile</div>
+                  <div className="text-sm uppercase tracking-[0.2em] text-[var(--givon-muted)]">profile</div>
                   <h3 className="mt-2 text-2xl font-semibold text-slate-900">{user.name}</h3>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">현재 로그인한 계정 정보입니다.</p>
+                  <p className="mt-2 text-sm leading-7 text-[var(--givon-muted)]">현재 로그인한 계정 정보입니다.</p>
                 </div>
-                <Tag className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 shadow-sm">
+                <Tag className="rounded-full border border-[var(--givon-line)] bg-white px-3 py-1 text-xs text-[var(--givon-muted)] shadow-sm">
                   {roleLabels[user.role]}
                 </Tag>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="text-xs uppercase tracking-[0.18em] text-slate-500">name</div>
+                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">name</div>
                   <div className="mt-2 text-sm font-medium text-slate-900">{user.name}</div>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="text-xs uppercase tracking-[0.18em] text-slate-500">role</div>
+                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">role</div>
                   <div className="mt-2 text-sm font-medium text-slate-900">{roleLabels[user.role]}</div>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:col-span-2">
-                  <div className="text-xs uppercase tracking-[0.18em] text-slate-500">email</div>
+                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm sm:col-span-2">
+                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">email</div>
                   <div className="mt-2 text-sm font-medium text-slate-900">{user.email}</div>
                 </div>
               </div>
             </div>
           </Card>
 
-          <Card className="border border-slate-200 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.06)]" styles={{ body: { padding: 24 } }}>
+          <Card className="!border-0 !bg-[var(--givon-mint)]" styles={{ body: { padding: 20 } }}>
             <div className="space-y-4">
               <div>
-                <div className="text-sm uppercase tracking-[0.2em] text-slate-500">session</div>
+                <div className="text-sm uppercase tracking-[0.2em] text-[var(--givon-muted)]">session</div>
                 <h3 className="mt-2 text-xl font-semibold text-slate-900">로그인 상태</h3>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="text-sm text-slate-500">인증 상태</div>
+              <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
+                <div className="text-sm text-[var(--givon-muted)]">인증 상태</div>
                 <div className="mt-2 text-base font-semibold text-slate-900">로그인됨</div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="text-sm text-slate-500">조회 방식</div>
+              <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
+                <div className="text-sm text-[var(--givon-muted)]">조회 방식</div>
                 <div className="mt-2 text-sm leading-6 text-slate-700">
-                  로컬 세션을 기준으로 화면을 열고, `/api/auth/me`로 서버에서 최신 사용자 정보를 다시 확인합니다.
+                  정보 새로고침을 누르면 최신 계정 정보를 불러옵니다.
                 </div>
               </div>
               <div className="flex gap-2">
                 <Button
-                  className="border border-slate-200 bg-white text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
+                  className="border border-[var(--givon-line)] bg-white text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
                   onClick={() => meQuery.refetch()}
                 >
                   정보 새로고침
                 </Button>
                 <Button
-                  className="border border-slate-900 bg-slate-900 text-white shadow-sm hover:!border-slate-700 hover:!bg-slate-800"
+                  className="border border-[var(--givon-green)] bg-[var(--givon-green)] text-white hover:!bg-[var(--givon-green-hover)]"
                   onClick={() => {
                     logout()
                     navigate('/login')

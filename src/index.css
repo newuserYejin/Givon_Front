@@ -1,13 +1,28 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  --givon-page: #F7F9F7;
+  --givon-mint: #EDF7F0;
+  --givon-ink: #263630;
+  --givon-muted: #4F6158;
+  --givon-line: #DCE6DF;
+  --givon-green: #27704F;
+  --givon-green-hover: #1D573C;
   color-scheme: light;
   font-family: 'Noto Sans KR', 'Space Grotesk', sans-serif;
-  background: #ffffff;
+  background: var(--givon-page);
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  width: 0;
 }
 
 html,
@@ -18,8 +33,8 @@ body,
 }
 
 body {
-  background: #ffffff;
-  color: #334155;
+  background: var(--givon-page);
+  color: var(--givon-ink);
 }
 
 a {
@@ -36,4 +51,72 @@ a {
 .ant-btn > span {
   display: inline-flex;
   align-items: center;
+}
+
+:where(a, button, input):focus-visible {
+  outline: 2px solid var(--givon-green);
+  outline-offset: 3px;
+}
+
+.givon-nav-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.givon-nav-link:hover,
+.givon-nav-link[aria-current='page'] {
+  color: var(--givon-green);
+}
+
+.givon-nav-link[aria-current='page'] {
+  border-bottom-color: var(--givon-green);
+}
+
+.givon-leaf {
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  margin: 0 0 10px 3px;
+  border-radius: 85% 5% 85% 5%;
+  background: var(--givon-green);
+  transform: rotate(-24deg);
+}
+
+.givon-link {
+  color: var(--givon-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.givon-photo {
+  background-color: var(--givon-mint);
+  background-image: url('./assets/givon-v3-photos.png');
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+}
+
+.givon-photo--hero { background-position: left top; }
+.givon-photo--organization { background-position: right top; }
+.givon-photo--center { background-position: left bottom; }
+.givon-photo--item { background-position: right bottom; }
+
+.givon-account {
+  position: relative;
+  isolation: isolate;
+}
+
+.givon-account::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: min(45%, 16rem);
+  height: 5rem;
+  border-radius: 0 0 0 100%;
+  background: var(--givon-mint);
+  content: '';
+  pointer-events: none;
 }
