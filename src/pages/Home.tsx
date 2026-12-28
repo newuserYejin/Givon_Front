@@ -26,7 +26,7 @@ export const Home = () => {
             마음이 가는 물품을 고르면, 기관에 도착했는지 확인할 수 있어요.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="large" href="#organizations" className="!rounded-full !border-transparent !bg-[var(--givon-mint)] !font-semibold !text-[var(--givon-green)]">
+            <Button size="large" href="/donate" className="!rounded-full !border-transparent !bg-[var(--givon-mint)] !font-semibold !text-[var(--givon-green)]">
               필요한 물품 둘러보기 <span aria-hidden="true">→</span>
             </Button>
             <a href="#delivery" className="inline-flex min-h-11 items-center px-2 text-sm font-medium underline underline-offset-4">

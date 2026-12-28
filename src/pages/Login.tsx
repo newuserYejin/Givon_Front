@@ -1,11 +1,12 @@
 import { Button, Form, Input, Typography, message } from 'antd'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { login as loginRequest, isAuthApiError } from '@/api/auth'
 import { authValidation } from '@/constants/authValidation'
 import { getDefaultDashboardPath, normalizeAuthRole, useAuth } from '@/hooks/useAuth'
 
 export const Login = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
   const [form] = Form.useForm()
 
@@ -32,6 +33,23 @@ export const Login = () => {
               login(session)
               message.success('로그인되었습니다.')
               const role = normalizeAuthRole(session.user.role)
+              const returnState = location.state?.donationReturn
+              if (role === 'DONOR' && returnState &&
+                  (returnState.searchBy === 'itemName' || returnState.searchBy === 'organizationName') &&
+                  typeof returnState.q === 'string' && returnState.q.length <= 150 &&
+                  Number.isInteger(returnState.page) && returnState.page >= 0 && returnState.page <= 2_147_483_647 &&
+                  typeof returnState.requestId === 'string' && /^[0-9]{1,19}$/.test(returnState.requestId)) {
+                const search = new URLSearchParams({
+                  searchBy: returnState.searchBy,
+                  q: returnState.q,
+                  page: String(returnState.page),
+                })
+                navigate({ pathname: '/donate', search: search.toString() }, {
+                  replace: true,
+                  state: { requestId: returnState.requestId },
+                })
+                return
+              }
               navigate(role === 'ADMIN' ? getDefaultDashboardPath(role) : '/home')
             } catch (error) {
               if (isAuthApiError(error) && error.fieldErrors) {

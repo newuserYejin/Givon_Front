@@ -39,7 +39,7 @@ export const PageShell = ({ children }: { children: ReactNode }) => {
           <Brand />
           <nav aria-label="주 메뉴" className="hidden items-center gap-6 md:flex">
             <NavLink className="givon-nav-link" to="/home">홈</NavLink>
-            <NavLink className="givon-nav-link" to="/org/1">기부하기</NavLink>
+            <NavLink className="givon-nav-link" to="/donate">기부하기</NavLink>
           </nav>
           <nav aria-label="계정 메뉴" className="ml-auto hidden items-center gap-5 md:flex">
             {accountLinks.map(({ to, text }) => <NavLink key={to} className="givon-nav-link" to={to}>{text}</NavLink>)}
@@ -53,7 +53,7 @@ export const PageShell = ({ children }: { children: ReactNode }) => {
 
       <Drawer placement="left" open={drawerOpen} onClose={closeDrawer} width={280} title={<Brand onClick={closeDrawer} />} className="md:hidden">
         <nav aria-label="모바일 메뉴" className="flex flex-col gap-1">
-          {[{ to: '/home', text: '홈' }, { to: '/org/1', text: '기부하기' }, ...accountLinks].map(({ to, text }) => (
+          {[{ to: '/home', text: '홈' }, { to: '/donate', text: '기부하기' }, ...accountLinks].map(({ to, text }) => (
             <NavLink key={to} to={to} onClick={closeDrawer} className="givon-nav-link">{text}</NavLink>
           ))}
           {isAuthenticated && <button className="givon-nav-link self-start" onClick={handleLogout}>로그아웃</button>}

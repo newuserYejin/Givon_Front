@@ -62,3 +62,34 @@ export type DonationResponse = {
   donationId: string
   status: DonationStatus
 }
+
+export type ItemRequestSearchBy = 'itemName' | 'organizationName'
+
+export type ItemRequestSearch = {
+  searchBy: ItemRequestSearchBy
+  q: string
+  page: number
+}
+
+export type ItemRequestSummary = {
+  requestId: string
+  organizationId: string
+  organizationName: string
+  itemName: string
+  unit: string
+  unitPriceKrw: number
+  reason: string | null
+  availableQuantity: number
+}
+
+export type ItemRequestOrganization = {
+  organizationId: string
+  organizationName: string
+  items: ItemRequestSummary[]
+}
+
+export type ItemRequestPage = {
+  organizations: ItemRequestOrganization[]
+  page: number
+  hasNext: boolean
+}
