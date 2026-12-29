@@ -20,13 +20,19 @@ export const OrganizationDashboard = () => {
         </div>
         <Button type="text" onClick={logout}>로그아웃</Button>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <section aria-labelledby="example-statistics-title" className="space-y-4">
+        <Card className="border-[var(--givon-line)]">
+          <h2 id="example-statistics-title" className="text-lg font-semibold">예시 집계</h2>
+          <p className="mt-2 text-sm text-[var(--givon-muted)]">아래 숫자는 실제 기관의 요청 건수가 아닙니다.</p>
+        </Card>
+        <div className="grid gap-4 sm:grid-cols-3">
         {statistics.map(({ title, value }) => (
           <Card key={title} className="!border-0 !bg-[var(--givon-mint)]">
             <Statistic title={title} value={value} valueStyle={{ color: 'var(--givon-green)', fontWeight: 700, fontSize: 38 }} />
           </Card>
         ))}
-      </div>
+        </div>
+      </section>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">기관 기능 바로가기</h2>
         <Link to="/home" className="givon-link inline-flex min-h-11 items-center">기부 홈 보기 →</Link>

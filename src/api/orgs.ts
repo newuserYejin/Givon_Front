@@ -17,15 +17,18 @@ export const getOrganizations = async () => {
 }
 
 export const getOrganization = async (id: string) => {
-  return withFallback(apiClient.get<Organization>(`/orgs/${id}`), () => mockApi.getOrganization(id))
+  return withFallback(
+    apiClient.get<Organization>(`/orgs/${id}`).then(({ data }) => ({ data: { ...data, isExample: false } })),
+    async () => ({ ...await mockApi.getOrganization(id), isExample: true }),
+  )
 }
 
 export const getOrganizationStatus = async (id: string) => {
-  return withFallback(apiClient.get<DonationStatus>(`/orgs/${id}/status`), () => mockApi.getStatus(id))
+  const { data } = await apiClient.get<DonationStatus>(`/orgs/${id}/status`)
+  return data
 }
 
 export const donateToOrganization = async (id: string, payload: DonationRequest) => {
-  return withFallback(apiClient.post<DonationResponse>(`/orgs/${id}/donations`, payload), () =>
-    mockApi.donate(id, payload),
-  )
+  const { data } = await apiClient.post<DonationResponse>(`/orgs/${id}/donations`, payload)
+  return data
 }

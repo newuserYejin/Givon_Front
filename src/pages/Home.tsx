@@ -1,4 +1,4 @@
-import { Button, Card } from 'antd'
+import { Alert, Button, Card } from 'antd'
 import { CheckSquareOutlined, InboxOutlined, ShoppingCartOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
@@ -12,7 +12,7 @@ const deliverySteps = [
 ]
 
 export const Home = () => {
-  const { data, isLoading, isError } = useOrganizations()
+  const { data, isLoading, isError, isFetching, refetch } = useOrganizations()
   const { isAuthenticated } = useAuth()
 
   return (
@@ -57,7 +57,11 @@ export const Home = () => {
         {isLoading ? (
           <Card role="status">기관 목록을 불러오는 중입니다.</Card>
         ) : isError ? (
-          <Card role="alert">기관 목록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</Card>
+          <Alert type="error" showIcon message="기관 목록 조회 실패"
+            description={<div className="space-y-3">
+              <p>잠시 후 다시 시도해 주세요.</p>
+              <Button size="large" loading={isFetching} onClick={() => void refetch()}>다시 시도</Button>
+            </div>} />
         ) : data?.length ? (
           <div className="grid gap-4 md:grid-cols-2">
             {data.map((organization) => <OrganizationCard key={organization.id} organization={organization} />)}

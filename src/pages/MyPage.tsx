@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Spin, Tag, Typography, message } from 'antd'
+import { Alert, Button, Card, Spin, message } from 'antd'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -34,112 +34,45 @@ export const MyPage = () => {
 
   const user = meQuery.data ?? sessionUser
 
-  return (
-    <div className="givon-account mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-2xl bg-white p-5 sm:p-8">
-      <section className="py-2">
-        <div className="space-y-3">
-          <Typography.Title level={2} className="!mb-0 !text-slate-900">
-            마이페이지
-          </Typography.Title>
-          <p className="max-w-2xl text-sm leading-7 text-[var(--givon-muted)]">
-            내 계정 정보와 로그인 상태를 확인할 수 있어요.
-          </p>
-        </div>
-      </section>
+  const retry = () => void meQuery.refetch()
+  const retryButton = <Button size="large" loading={meQuery.isFetching} onClick={retry}>다시 시도</Button>
 
-      {meQuery.isLoading ? (
-        <Card className="border border-[var(--givon-line)] bg-white">
-          <div className="flex items-center gap-3 text-[var(--givon-muted)]">
-            <Spin />
-            <span>사용자 정보를 불러오는 중입니다.</span>
+  return (
+    <div className="mx-auto w-full max-w-4xl space-y-5">
+      <h1 className="text-[28px] font-bold leading-tight sm:text-[32px]">마이페이지</h1>
+
+      {user && (
+        <Card className="!border-[var(--givon-line)]" title={<h2 className="text-xl font-semibold">계정 정보</h2>}>
+          <dl className="divide-y divide-[var(--givon-line)]">
+            {[['이름', user.name], ['이메일', user.email], ['역할', roleLabels[user.role]]].map(([label, value]) => (
+              <div key={label} className="grid min-w-0 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[7rem_minmax(0,1fr)]">
+                <dt className="text-sm text-[var(--givon-muted)]">{label}</dt>
+                <dd className="min-w-0 font-medium [overflow-wrap:anywhere]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
+
+      {meQuery.isLoading && <Card role="status"><Spin /> <span>계정 정보를 불러오는 중이에요.</span></Card>}
+      {meQuery.isError && (
+        <Alert type="error" showIcon message="계정 정보 갱신 실패"
+          description={<div className="space-y-3">
+            <p>{user ? '마지막으로 확인한 계정 정보를 표시하고 있어요.' : '잠시 후 다시 시도해 주세요.'}</p>
+            {retryButton}
+          </div>} />
+      )}
+      {user && (
+        <Card className="!border-[var(--givon-line)]" title={<h2 className="text-xl font-semibold">로그인 상태</h2>}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[var(--givon-muted)]">로그인됨</p>
+            <div className="flex flex-wrap gap-2">
+              {!meQuery.isError && <Button size="large" loading={meQuery.isFetching} onClick={retry}>정보 새로고침</Button>}
+              <Button size="large" onClick={() => { logout(); navigate('/login') }}>로그아웃</Button>
+            </div>
           </div>
         </Card>
-      ) : meQuery.isError && !user ? (
-        <Alert
-          type="error"
-          showIcon
-          message="사용자 정보를 불러오지 못했습니다."
-          description={meQuery.error instanceof Error ? meQuery.error.message : '잠시 후 다시 시도해 주세요.'}
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                meQuery.refetch()
-              }}
-            >
-              다시 시도
-            </Button>
-          }
-        />
-      ) : user ? (
-        <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-          <Card className="!border-0 !bg-[var(--givon-mint)]" styles={{ body: { padding: 20 } }}>
-            <div className="space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-sm uppercase tracking-[0.2em] text-[var(--givon-muted)]">profile</div>
-                  <h3 className="mt-2 text-2xl font-semibold text-slate-900">{user.name}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[var(--givon-muted)]">현재 로그인한 계정 정보입니다.</p>
-                </div>
-                <Tag className="rounded-full border border-[var(--givon-line)] bg-white px-3 py-1 text-xs text-[var(--givon-muted)] shadow-sm">
-                  {roleLabels[user.role]}
-                </Tag>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
-                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">name</div>
-                  <div className="mt-2 text-sm font-medium text-slate-900">{user.name}</div>
-                </div>
-                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
-                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">role</div>
-                  <div className="mt-2 text-sm font-medium text-slate-900">{roleLabels[user.role]}</div>
-                </div>
-                <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm sm:col-span-2">
-                  <div className="text-xs uppercase tracking-[0.18em] text-[var(--givon-muted)]">email</div>
-                  <div className="mt-2 text-sm font-medium text-slate-900">{user.email}</div>
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="!border-0 !bg-[var(--givon-mint)]" styles={{ body: { padding: 20 } }}>
-            <div className="space-y-4">
-              <div>
-                <div className="text-sm uppercase tracking-[0.2em] text-[var(--givon-muted)]">session</div>
-                <h3 className="mt-2 text-xl font-semibold text-slate-900">로그인 상태</h3>
-              </div>
-              <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
-                <div className="text-sm text-[var(--givon-muted)]">인증 상태</div>
-                <div className="mt-2 text-base font-semibold text-slate-900">로그인됨</div>
-              </div>
-              <div className="rounded-2xl border border-[var(--givon-line)] bg-white p-4 shadow-sm">
-                <div className="text-sm text-[var(--givon-muted)]">조회 방식</div>
-                <div className="mt-2 text-sm leading-6 text-slate-700">
-                  정보 새로고침을 누르면 최신 계정 정보를 불러옵니다.
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  className="border border-[var(--givon-line)] bg-white text-slate-700 shadow-sm hover:!border-slate-300 hover:!text-slate-900"
-                  onClick={() => meQuery.refetch()}
-                >
-                  정보 새로고침
-                </Button>
-                <Button
-                  className="border border-[var(--givon-green)] bg-[var(--givon-green)] text-white hover:!bg-[var(--givon-green-hover)]"
-                  onClick={() => {
-                    logout()
-                    navigate('/login')
-                  }}
-                >
-                  로그아웃
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      ) : null}
+      )}
     </div>
   )
 }

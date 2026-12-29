@@ -9,7 +9,7 @@ import type { ItemRequestSearchBy, ItemRequestSummary } from '@/types/donation'
 const money = new Intl.NumberFormat('ko-KR')
 const searchLabel = { itemName: '물품명', organizationName: '기관명' } as const
 
-const MAX_VISIBLE_PRODUCTS = 5
+const MAX_VISIBLE_PRODUCTS = 3
 
 type QuantityControlProps = {
   label: string
@@ -21,15 +21,15 @@ type QuantityControlProps = {
 }
 
 const QuantityControl = ({ label, quantity, min, max, unit, onChange }: QuantityControlProps) => (
-  <div role="group" aria-label={label} className="inline-flex w-fit shrink-0 items-center overflow-hidden rounded-[10px] border border-[#75877D]">
+  <div role="group" aria-label={label} className="inline-flex w-fit shrink-0 items-center rounded-[10px] border border-[#75877D]">
     <button type="button" aria-label={`${label} 줄이기`}
-      className="h-11 w-11 shrink-0 disabled:bg-[var(--givon-mint)] disabled:text-[var(--givon-muted)]"
+      className="h-11 w-11 shrink-0 disabled:bg-[#F3F5F3] disabled:text-[var(--givon-muted)]"
       disabled={quantity <= min} onClick={() => onChange(Math.max(min, Math.min(max, quantity - 1)))}>−</button>
     <output className={`flex min-h-11 items-center justify-center border-x border-[var(--givon-line)] px-1 text-sm ${unit ? 'min-w-14' : 'min-w-11'}`}>
       {quantity}{unit}
     </output>
     <button type="button" aria-label={`${label} 늘리기`}
-      className="h-11 w-11 shrink-0 disabled:bg-[var(--givon-mint)] disabled:text-[var(--givon-muted)]"
+      className="h-11 w-11 shrink-0 disabled:bg-[#F3F5F3] disabled:text-[var(--givon-muted)]"
       disabled={quantity >= max} onClick={() => onChange(quantity + 1)}>+</button>
   </div>
 )
@@ -52,7 +52,7 @@ const RequestReason = ({ reason }: { reason: string | null }) => {
   if (!text) return null
 
   return (
-    <div className="mt-2 break-keep whitespace-pre-line rounded-lg bg-[var(--givon-mint)] px-3 py-2 text-sm leading-relaxed [overflow-wrap:anywhere]">
+    <div className="mt-2 break-keep whitespace-pre-line text-sm leading-relaxed text-[var(--givon-muted)] [overflow-wrap:anywhere]">
       {text.length <= 55 ? <p><strong>요청 이유</strong> {text}</p> : (
         <details className="group">
           <summary className="min-h-11 cursor-pointer">
@@ -175,17 +175,17 @@ export const DonationBrowse = () => {
         {mobile && <Button className="!mt-3" size="large" onClick={() => setDrawerOpen(false)}>물품 둘러보기</Button>}
       </div>
     ) : (
-      <div className="space-y-3 py-3">
+      <div className="divide-y divide-[var(--givon-line)]">
         {[...groupedSelection.entries()].map(([organizationId, items]) => (
-          <section className="overflow-hidden rounded-xl border border-[var(--givon-line)] bg-white" key={organizationId}>
-            <h3 className="break-keep border-b border-[var(--givon-line)] bg-[var(--givon-mint)] px-3 py-2 text-[15px] font-bold [overflow-wrap:anywhere]">
+          <section className="py-3" key={organizationId}>
+            <h3 className="break-keep text-sm font-semibold text-[var(--givon-muted)] [overflow-wrap:anywhere]">
               {items[0].request.organizationName}
             </h3>
-            <ul className="divide-y divide-[var(--givon-line)] px-3">
+            <ul className="divide-y divide-[var(--givon-line)]">
               {items.map(({ request, quantity }) => {
                 const currentRequest = available.find((entry) => entry.requestId === request.requestId) ?? request
                 return (
-                  <li className="pb-2.5" key={request.requestId}>
+                  <li className="py-2" key={request.requestId}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="break-keep font-semibold [overflow-wrap:anywhere]">{request.itemName}</p>
                       <Button type="text" size="large" className="!h-11 !min-w-11 !px-1 !text-[var(--givon-muted)] underline"
@@ -219,22 +219,22 @@ export const DonationBrowse = () => {
     const quantity = quantities[request.requestId] ?? saved?.quantity ?? 0
     return (
       <li key={request.requestId} id={`request-${request.requestId}`} tabIndex={-1}
-        className="py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--givon-green)]">
-        <div className="gap-3 lg:flex lg:items-center lg:justify-between">
-          <div className="min-w-0 leading-relaxed lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-2">
+        className="scroll-mt-24 scroll-mb-24 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--givon-green)]">
+        <div className="gap-3 min-[1150px]:flex min-[1150px]:items-start min-[1150px]:justify-between">
+          <div className="min-w-0 leading-relaxed">
             <div className="flex flex-wrap items-baseline gap-x-2">
               <h3 className="break-keep font-semibold [overflow-wrap:anywhere]">{request.itemName}</h3>
-              {saved && <span className="text-xs font-semibold text-[var(--givon-green)]">{saved.quantity}{request.unit} 담김</span>}
+              {saved && <span className="rounded-full bg-[var(--givon-mint)] px-2 py-0.5 text-xs font-semibold text-[var(--givon-green)]">{saved.quantity}{request.unit} 담김</span>}
             </div>
             <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-[var(--givon-muted)]">
-              <span aria-hidden="true" className="hidden lg:inline">/</span>
-              <span>{money.format(request.unitPriceKrw)}원({request.unit})</span>
-              <span aria-hidden="true">/</span>
-              <span>선택 가능 {request.availableQuantity}{request.unit}</span>
+              <span>{money.format(request.unitPriceKrw)}원 / {request.unit}</span>
+              <span aria-hidden="true">·</span>
+              <span>최대 {request.availableQuantity}{request.unit}</span>
             </p>
+            <RequestReason reason={request.reason} />
           </div>
           {selection.canSelect ? (
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 lg:mt-0 lg:shrink-0">
+            <div className="mt-2 flex flex-wrap items-center gap-2 min-[1150px]:mt-0 min-[1150px]:shrink-0">
               <QuantityControl label={`${request.itemName} 선택 수량`} quantity={quantity} min={0} max={request.availableQuantity}
                 onChange={(value) => setQuantities((current) => ({ ...current, [request.requestId]: value }))} />
               <Button type="primary" size="large" className="!h-11 !w-[104px] !px-0"
@@ -246,10 +246,9 @@ export const DonationBrowse = () => {
                 }}>{saved ? '수량 반영' : '담기'}</Button>
             </div>
           ) : !isAuthenticated && (
-            <Button className="!mt-2 !h-11 lg:!mt-0" type="primary" size="large" onClick={() => goToLogin(request)}>로그인하고 담기</Button>
+            <Button className="!mt-2 !h-11 min-[1150px]:!mt-0" size="large" onClick={() => goToLogin(request)}>로그인하고 담기</Button>
           )}
         </div>
-        <RequestReason reason={request.reason} />
       </li>
     )
   }
@@ -257,25 +256,28 @@ export const DonationBrowse = () => {
 
   return (
     <>
-      <h1 className="mb-6 text-[32px] font-bold leading-tight">기부하기</h1>
-      <div className={selection.canSelect ? 'grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]' : ''}>
+      <header className="mb-4 space-y-2">
+        <h1 className="text-[28px] font-bold leading-tight sm:text-[32px]">기부하기</h1>
+        <p className="text-[var(--givon-muted)]">기관이 요청한 물품을 골라보세요.</p>
+      </header>
+      <div className={selection.canSelect ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)]' : ''}>
         <section aria-label="기부 가능 물품">
-          <form className="mb-5 grid grid-cols-[minmax(5.1rem,auto)_minmax(0,1fr)_auto] items-end gap-2" onSubmit={(event) => {
+          <form className="mb-3 flex flex-wrap items-end gap-2" onSubmit={(event) => {
             event.preventDefault()
             showPage(0, criteria, input.trim())
           }}>
-            <div className="grid min-w-0 gap-1">
+            <div className="grid w-[5.25rem] shrink-0 gap-1">
               <label id="request-search-by-label" className="text-sm" htmlFor="request-search-by">검색 기준</label>
               <Select id="request-search-by" aria-labelledby="request-search-by-label" size="large" className="!h-11" value={criteria} onChange={setCriteria}
                 options={Object.entries(searchLabel).map(([value, label]) => ({ value, label }))} />
             </div>
-            <div className="grid min-w-0 gap-1 text-sm">
+            <div className="grid min-w-[7rem] flex-1 gap-1 text-sm">
               <label htmlFor="request-search-input">검색어</label>
               <Input
                 id="request-search-input"
                 ref={searchInput}
                 className="!h-11"
-                placeholder="검색어 입력"
+                placeholder={criteria === 'itemName' ? '예: 휴지' : '예: 복지관'}
                 size="large"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -296,7 +298,7 @@ export const DonationBrowse = () => {
                 maxLength={150}
               />
             </div>
-            <Button htmlType="submit" size="large" className="!h-11 !px-3">검색</Button>
+            <Button htmlType="submit" size="large" className="!h-11 !min-w-11 !px-3">검색</Button>
           </form>
           <p className="sr-only" role="status">{announcement}</p>
           {returnMissing && <p role="status" className="mb-3 text-sm">이 요청을 현재 목록에서 찾을 수 없어요.</p>}
@@ -321,10 +323,10 @@ export const DonationBrowse = () => {
                 return (
                   <li key={organizationId}>
                     <article aria-labelledby={`organization-${organizationId}`} className="rounded-2xl border border-[var(--givon-line)] bg-white">
-                      <header className="flex items-baseline justify-between gap-2 rounded-t-2xl bg-[var(--givon-mint)] px-4 py-2 md:px-5">
-                        <h2 id={`organization-${organizationId}`} className="min-w-0 break-keep text-lg font-semibold [overflow-wrap:anywhere]">
-                          <Link className="givon-link inline-flex min-h-11 items-center" to={`/org/${organizationId}`}
-                            onClick={() => rememberScroll(organizationId, expanded)}>{organizationName}</Link>
+                      <header className="flex items-baseline justify-between gap-2 mx-3 border-b border-[var(--givon-line)] py-2 md:mx-5">
+                        <h2 id={`organization-${organizationId}`} className="min-w-0 break-keep text-xl font-semibold [overflow-wrap:anywhere]">
+                          <Link className="inline-flex min-h-11 items-center gap-1 hover:underline" to={`/org/${organizationId}`} state={{ browseSearch: location.search }}
+                            onClick={() => rememberScroll(organizationId, expanded)}>{organizationName}<span aria-hidden="true" className="text-[var(--givon-green)]">›</span></Link>
                         </h2>
                         <span className="shrink-0 text-sm text-[var(--givon-muted)]">{items.length}개 물품</span>
                       </header>
@@ -360,9 +362,9 @@ export const DonationBrowse = () => {
           )}
         </section>
         {selection.canSelect && (
-          <aside className="hidden flex-col overflow-hidden rounded-2xl border border-[var(--givon-line)] bg-white md:sticky md:top-24 md:flex md:max-h-[calc(100vh-7rem)]">
-            <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--givon-line)] bg-white px-5 py-3">
-              <h2 className="text-2xl font-bold">선택 내역</h2>
+          <aside className="hidden flex-col overflow-hidden rounded-2xl border border-[var(--givon-line)] bg-white lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100vh-7rem)]">
+            <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-[var(--givon-green)] px-5 py-3 text-white">
+              <h2 className="text-xl font-bold">선택 내역</h2>
               <span className="text-sm">{selection.items.length}개 품목</span>
             </header>
             <div className="min-h-0 overflow-y-auto px-3.5">{renderSelection()}</div>
@@ -371,14 +373,14 @@ export const DonationBrowse = () => {
       </div>
       {selection.canSelect && (
         <>
-          <div className="h-[calc(5rem+env(safe-area-inset-bottom,0px))] md:hidden" aria-hidden="true" />
-          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-[var(--givon-line)] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
+          <div className="h-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:hidden" aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-[var(--givon-line)] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
             <button ref={selectionButton} type="button" className="min-h-11 w-full rounded-[10px] bg-[var(--givon-green)] font-semibold text-white"
               aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>선택 내역 · {selection.items.length}개 품목 <span aria-hidden="true">⌃</span></button>
           </div>
           <Drawer title={<><span className="text-xl">선택 내역</span><span className="block text-sm font-normal">{selection.items.length}개 품목</span></>} placement="bottom" height="min(72dvh, 540px)"
-            closable={false} extra={<button type="button" className="h-11 w-11 text-xl" aria-label="선택 내역 닫기" onClick={() => setDrawerOpen(false)}>×</button>}
-            styles={{ body: { padding: "0 14px max(12px, env(safe-area-inset-bottom))" } }}
+            closable={false} extra={<button type="button" className="h-11 w-11 rounded-lg text-xl text-white focus-visible:!outline-white" aria-label="선택 내역 닫기" onClick={() => setDrawerOpen(false)}>×</button>}
+            styles={{ header: { backgroundColor: 'var(--givon-green)', color: '#fff' }, body: { padding: "0 14px max(12px, env(safe-area-inset-bottom))" } }}
             open={drawerOpen} onClose={() => setDrawerOpen(false)}
             afterOpenChange={(open) => { if (!open) selectionButton.current?.focus({ preventScroll: true }) }}>
             {renderSelection(true)}
